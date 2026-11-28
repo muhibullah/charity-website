@@ -39,6 +39,9 @@ def create_checkout_session(*, donor, amount, monthly, success_url, cancel_url):
         "product_data": {"name": f"{'Monthly donation' if monthly else 'Donation'} to {settings.SITE_NAME}"},
     }
     params = {
+        # Cards only (Apple Pay / Google Pay included): no "buy now, pay later" for donations,
+        # and every payment is confirmed straight away.
+        "allowed_payment_method_types": ["card"],
         "line_items": [{"price_data": price_data, "quantity": 1}],
         "customer_email": donor.email or None,
         "success_url": success_url,

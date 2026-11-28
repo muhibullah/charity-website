@@ -31,6 +31,7 @@ class CheckoutTests(TestCase):
         params = create.call_args.kwargs
         donor = Donor.objects.get(email="amina@example.com")
         self.assertEqual(params["mode"], "payment")
+        self.assertEqual(params["allowed_payment_method_types"], ["card"])
         self.assertEqual(params["line_items"][0]["price_data"]["unit_amount"], 2000)
         self.assertEqual(params["metadata"], {"donor_id": str(donor.pk)})
 
