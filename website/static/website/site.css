@@ -283,6 +283,7 @@ legend { font-size: 1.05rem; font-weight: 700; color: var(--heading); margin-bot
 .other-amount { margin-top: 1rem; max-width: 240px; display: none; }
 fieldset:has(input[value="other"]:checked) .other-amount, .other-amount.has-error { display: block; }
 .field-error, .form-error { color: #b42318; font-size: .9rem; margin: .35rem 0 0; }
+.form-notice { background: var(--yellow-soft); color: var(--ink); border-radius: var(--radius); padding: .75rem 1rem; margin-bottom: 1rem; font-size: .95rem; }
 .check { display: flex; gap: .75rem; align-items: flex-start; margin-bottom: 1rem; font-size: .92rem; }
 .check input { margin-top: .25rem; width: 18px; height: 18px; accent-color: var(--primary); flex: none; }
 .hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }

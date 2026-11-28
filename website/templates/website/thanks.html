@@ -8,12 +8,20 @@
     <div class="container narrow center thanks">
         <div class="thanks-icon" aria-hidden="true">✓</div>
         <h1>Thank you, {{ joined.name }}!</h1>
-        <p class="lead">
-            You've offered to give {{ joined.amount|money }}{% if joined.frequency == "monthly" %} every month{% endif %}.
-            We'll be in touch soon to set it up.
-        </p>
-        {% if site_settings.has_bank_details %}
-            <p>Want to start straight away? Use the bank details on the <a href="{% url 'website:donate' %}">Donate page</a>.</p>
+        {% if joined.card %}
+            <p class="lead">
+                Your card payment of {{ joined.amount|money }} went through{% if joined.frequency == "monthly" %},
+                and it will repeat every month until you cancel{% endif %}.
+                Stripe will email you a receipt.
+            </p>
+        {% else %}
+            <p class="lead">
+                You've offered to give {{ joined.amount|money }}{% if joined.frequency == "monthly" %} every month{% endif %}.
+                We'll be in touch soon to set it up.
+            </p>
+            {% if site_settings.has_bank_details %}
+                <p>Want to start straight away? Use the bank details on the <a href="{% url 'website:donate' %}">Donate page</a>.</p>
+            {% endif %}
         {% endif %}
         <div class="button-row center-row">
             <a class="btn btn-primary" href="{% url 'website:impact' %}">See where the money goes</a>

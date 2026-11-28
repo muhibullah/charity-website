@@ -146,5 +146,10 @@ Then click **Reload** on the **Web** tab.
 
 - One website, 512 MB of disk space (photos count towards this).
 - Your own domain name (e.g. `givingcircle.org.uk`) needs the paid "Hacker" plan.
-- The server can only contact approved websites — this matters later for card payments (Stripe)
-  and sending emails.
+- The server can only contact approved websites — this matters for sending emails.
+  Stripe should be approved; to check, run `curl -sI https://api.stripe.com | head -1` in a
+  Bash console — any `HTTP` reply (even 404) means the site can reach Stripe.
+
+## Card payments
+
+See [STRIPE.md](STRIPE.md).

@@ -1,12 +1,18 @@
+import logging
+
+import stripe
 from django.core.paginator import Paginator
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 
 from aid.models import Payout
-from donations import reports
+from donations import reports, stripe_payments
 from stories.models import Story
 
 from .forms import JoinForm
 from .models import FAQ
+
+logger = logging.getLogger(__name__)
 
 
 def published_faqs():
@@ -57,17 +63,44 @@ def donate(request):
         initial["frequency"] = request.GET["frequency"]
     if request.GET.get("amount") in dict(JoinForm.AMOUNT_CHOICES):
         initial["amount"] = request.GET["amount"]
+    card_enabled = stripe_payments.card_payments_enabled()
+    if request.GET.get("cancelled"):
+        # Back from Stripe without paying: forget the pending thank-you.
+        request.session.pop("joined", None)
     form = JoinForm(request.POST or None, initial=initial)
     if request.method == "POST" and form.is_valid():
-        if not form.is_spam:
-            form.save()
+        pay_by_card = card_enabled and request.POST.get("pay") == "card"
         request.session["joined"] = {
             "name": form.cleaned_data["first_name"],
             "amount": f"{form.chosen_amount():.2f}",
             "frequency": form.cleaned_data["frequency"],
+            "card": pay_by_card,
         }
-        return redirect("website:thanks")
-    return render(request, "website/donate.html", {"form": form})
+        if form.is_spam:
+            return redirect("website:thanks")
+        donor = form.save()
+        if not pay_by_card:
+            return redirect("website:thanks")
+        try:
+            checkout_url = stripe_payments.create_checkout_session(
+                donor=donor,
+                amount=form.chosen_amount(),
+                monthly=form.cleaned_data["frequency"] == "monthly",
+                success_url=request.build_absolute_uri(reverse("website:thanks")),
+                cancel_url=request.build_absolute_uri(reverse("website:donate")) + "?cancelled=1",
+            )
+        except stripe.StripeError:
+            logger.exception("Could not start a Stripe Checkout session")
+            request.session.pop("joined", None)
+            form.add_error(None, "Card payments aren't working right now. Please try again later, "
+                                 "or give by bank transfer instead. We've saved your details.")
+        else:
+            return redirect(checkout_url)
+    return render(request, "website/donate.html", {
+        "form": form,
+        "card_enabled": card_enabled,
+        "cancelled": bool(request.GET.get("cancelled")),
+    })
 
 
 def thanks(request):

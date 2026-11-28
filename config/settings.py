@@ -34,6 +34,10 @@ CSRF_TRUSTED_ORIGINS = [o.strip() for o in os.getenv("CSRF_TRUSTED_ORIGINS", "")
 # The group's public name. Change it in .env (SITE_NAME=...) - no code change needed.
 SITE_NAME = os.getenv("SITE_NAME", "Yaawar")
 
+# Card payments (Stripe). Leave the secret key empty to hide the card option.
+STRIPE_SECRET_KEY = os.getenv("STRIPE_SECRET_KEY", "")
+STRIPE_WEBHOOK_SECRET = os.getenv("STRIPE_WEBHOOK_SECRET", "")
+
 INSTALLED_APPS = [
     # Unfold must come before django.contrib.admin
     "unfold",

@@ -15,6 +15,7 @@
     <div class="container donate-layout">
         <form method="post" class="form-card" novalidate>
             {% csrf_token %}
+            {% if cancelled %}<div class="form-notice">Your card payment was cancelled and nothing was charged. You can try again or give by bank transfer.</div>{% endif %}
             {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors }}</div>{% endif %}
 
             <fieldset>
@@ -56,8 +57,14 @@
 
             <div class="hp" aria-hidden="true"><label>Leave this empty {{ form.website }}</label></div>
 
-            <button type="submit" class="btn btn-primary btn-lg btn-block">Join now</button>
-            <p class="small muted center">Online card payments are coming soon. For now we'll send you the details to set up a standing order.</p>
+            {% if card_enabled %}
+                <button type="submit" name="pay" value="card" class="btn btn-primary btn-lg btn-block">Pay by card</button>
+                <button type="submit" name="pay" value="bank" class="btn btn-outline btn-lg btn-block pay-bank">Give by bank transfer (no fees)</button>
+                <p class="small muted center">Card payments are handled securely by Stripe. Your card details never reach us.</p>
+            {% else %}
+                <button type="submit" class="btn btn-primary btn-lg btn-block">Join now</button>
+                <p class="small muted center">We'll send you the details to set up a standing order.</p>
+            {% endif %}
         </form>
 
         <aside class="donate-side">
